@@ -1,62 +1,46 @@
-name: Build IPA
+name: Build Unsigned IPA
 
 on:
   push:
+    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: macos-latest
-    timeout-minutes: 30
 
     steps:
-      - uses: actions/checkout@v6
-
-      # project.yml ждёт исходники в папке VAZ_DRIVE/.
-      # Если .swift-файлы лежат в корне репозитория — переложим их сами.
-      - name: Put sources where project.yml expects them
-        run: |
-          mkdir -p VAZ_1DRIVE
-          shopt -s nullglob
-          for f in *.swift; do mv "$f" VAZ_DRIVE/; done
-          ls -R VAZ_1DRIVE
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Install XcodeGen
         run: brew install xcodegen
 
       - name: Generate Xcode project
-        run: |
-          xcodebuild -version
-          xcodegen generate
+        run: xcodegen generate
 
-      - name: Build (unsigned, Release)
+      - name: Build .app (unsigned, Release)
         run: |
-          xcodebuild -quiet \
-            -project VAZ_1DRIVE.xcodeproj \
-            -scheme VAZ_1DRIVE \
+          xcodebuild clean build \
+            -project FlappyFriend.xcodeproj \
+            -scheme FlappyFriend \
             -configuration Release \
             -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            build
+            ONLY_ACTIVE_ARCH=NO
 
-      - name: Package IPA
+      - name: Package .ipa
         run: |
-          APP=$(find build/Build/Products -maxdepth 2 -name "*.app" -type d | head -n 1)
-          echo "App bundle: $APP"
-          test -n "$APP"
-          rm -rf Payload VAZ_1DRIVE.ipa
-          mkdir Payload
-          cp -R "$APP" Payload/
-          zip -qry VAZ_DRIVE.ipa Payload
-          ls -lh VAZ_DRIVE.ipa
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/FlappyFriend.app Payload/
+          zip -r FlappyFriend.ipa Payload
+          rm -rf Payload
 
-      # archive: false — файл скачивается сразу как VAZ_DRIVE.ipa, без zip-обёртки
-      - name: Upload IPA
-        uses: actions/upload-artifact@v7
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
         with:
-          path: VAZ_1DRIVE.ipa
-          archive: false
+          name: FlappyFriend-IPA
+          path: FlappyFriend.ipa
