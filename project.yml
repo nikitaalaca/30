@@ -1,0 +1,31 @@
+name: FlappyFriend
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    PRODUCT_NAME: FlappyFriend
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGN_IDENTITY: ""
+targets:
+  FlappyFriend:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: FlappyFriend
+        excludes:
+          - "**/*.plist"
+    resources:
+      - path: FlappyFriend/Game
+    settings:
+      base:
+        INFOPLIST_FILE: FlappyFriend/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.flappyfriend
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
